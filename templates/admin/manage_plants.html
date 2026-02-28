@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3 class="text-success">Manage Plants</h3>
+
+<a href="{{ url_for('admin.add_plant') }}" class="btn btn-success mb-3">+ Add New Plant</a>
+
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Category</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for plant in plants %}
+    <tr>
+        <td>{{ plant.name }}</td>
+        <td>₹{{ plant.price }}</td>
+        <td>{{ plant.stock }}</td>
+        <td>{{ plant.category }}</td>
+        <td>
+            <a href="{{ url_for('admin.edit_plant', id=plant.id) }}" class="btn btn-sm btn-warning">Edit</a>
+            <a href="{{ url_for('admin.delete_plant', id=plant.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this plant?');">Delete</a>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

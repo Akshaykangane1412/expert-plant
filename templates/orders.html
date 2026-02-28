@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+<div class="container mt-4">
+    <h2 class="mb-4 text-success">My Orders</h2>
+
+    {% if orders %}
+        <div class="table-responsive">
+            <table class="table table-hover border">
+                <thead class="table-light">
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Delivery</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td><strong>#{{ order.id }}</strong></td>
+                        <td>{{ order.date.strftime('%m/%d/%Y') if order.date else 'N/A' }}</td>
+                        <td>{{ order.items|length }} item(s)</td>
+                        <td>₹{{ order.total_price }}</td>
+                        <td><span class="badge bg-{% if order.status == 'Pending' %}warning{% elif order.status == 'Shipped' %}info{% elif order.status == 'Delivered' %}success{% else %}secondary{% endif %}">{{ order.status }}</span></td>
+                        <td>{% if order.contact_number %}<small>{{ order.contact_number }}</small>{% endif %}</td>
+                        <td>
+                            <a href="{{ url_for('invoice', order_id=order.id) }}" class="btn btn-primary btn-sm">Invoice</a>
+                            {% if order.status == 'Pending' %}
+                            <a href="{{ url_for('invoice', order_id=order.id) }}" class="btn btn-success btn-sm ms-1">Pay</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">No orders found. <a href="{{ url_for('main.products') }}">Browse products</a></div>
+    {% endif %}
+</div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card shadow p-4" id="invoice-section">
+
+    <div class="d-flex justify-content-between">
+        <h2 class="text-success">🌿 Expert Plant</h2>
+        <h4>Invoice</h4>
+    </div>
+
+    <hr>
+
+    <p><strong>Invoice ID:</strong> #{{ order.id }}</p>
+    <p><strong>Date:</strong> {{ order.date.strftime('%d/%m/%Y') if order.date else 'N/A' }}</p>
+    <p><strong>Customer Name:</strong> {{ order.user.username }}</p>
+    <p><strong>Email:</strong> {{ order.user.email }}</p>
+    {% if order.delivery_address %}
+    <p><strong>Delivery Address:</strong></p>
+    <p style="margin-left: 20px; white-space: pre-wrap;">{{ order.delivery_address }}</p>
+    {% endif %}
+    {% if order.contact_number %}
+    <p><strong>Contact Number:</strong> {{ order.contact_number }}</p>
+    {% endif %}
+
+    <hr>
+
+    <table class="table table-bordered">
+        <thead class="table-success">
+            <tr>
+                <th>Plant Name</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% set grand_total = 0 %}
+            {% for item in order.items %}
+            {% set total = item.price * item.quantity %}
+            {% set grand_total = grand_total + total %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>₹{{ item.price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h4 class="text-end">Grand Total: ₹{{ grand_total }}</h4>
+
+    <div class="text-center mt-4">
+        <h5>Scan to Pay</h5>
+        <img src="{{ url_for('main.payment_qr', order_id=order.id) }}" alt="Payment QR Code" width="220" class="my-2">
+        <p class="text-muted">Use any UPI/QR scanner to pay ₹{{ grand_total }} for this order.</p>
+    </div>
+
+</div>
+
+<div class="text-end mt-3">
+    <button onclick="printInvoice()" class="btn btn-success">
+        🖨 Print Invoice
+    </button>
+</div>
+
+<script>
+function printInvoice() {
+    var printContents = document.getElementById("invoice-section").innerHTML;
+    var originalContents = document.body.innerHTML;
+
+    document.body.innerHTML = printContents;
+    window.print();
+    document.body.innerHTML = originalContents;
+}
+</script>
+
+{% endblock %}

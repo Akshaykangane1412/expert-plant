@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="bi bi-people-fill"></i> Customer Analytics</h2>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card p-4 shadow">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th class="text-center">Total Orders</th>
+                    <th class="text-end">Total Spent</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td><strong>{{ user.username }}</strong></td>
+                    <td><small>{{ user.email }}</small></td>
+                    <td class="text-center"><span class="badge bg-info">{{ user.order_count or 0 }}</span></td>
+                    <td class="text-end fw-bold text-success">₹{{ "{:,.2f}".format(user.total_spent or 0) }}</td>
+                    <td>
+                        <a href="{{ url_for('admin.customer_detail', user_id=user.id) }}" class="btn btn-sm btn-primary" title="View Details">
+                            <i class="bi bi-eye"></i> View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

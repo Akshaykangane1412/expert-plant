@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3 class="text-danger">Admin Registration</h3>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+{% if success %}
+<div class="alert alert-success">
+    ✅ Admin account created successfully! 
+    <a href="/login">Click here to login</a>
+</div>
+{% else %}
+
+<form method="POST">
+    <div class="mb-3">
+        <label class="form-label">Admin Secret Code</label>
+        <input type="password" name="admin_code" class="form-control" placeholder="Enter admin code" required>
+    </div>
+    
+    <input type="username" name="username" class="form-control mb-3" placeholder="Username" required>
+    <input type="email" name="email" class="form-control mb-3" placeholder="Email" required>
+    <input type="password" name="password" class="form-control mb-3" placeholder="Password" required>
+    <button class="btn btn-danger">Register as Admin</button>
+</form>
+
+<p class="mt-3">
+    Not an admin? <a href="/register">User Registration</a>
+</p>
+
+{% endif %}
+
+{% endblock %}

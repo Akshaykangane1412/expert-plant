@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="bi bi-person"></i> Customer Details</h2>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="row g-4">
+    <!-- Customer Info -->
+    <div class="col-md-4">
+        <div class="card p-4 shadow">
+            <h5 class="mb-3">Profile Information</h5>
+            <hr>
+            <p><strong>Username:</strong> {{ user.username }}</p>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>User ID:</strong> #{{ user.id }}</p>
+            <p><strong>Member Since:</strong> {{ user.username|length }} days ago (Registration tracking not available)</p>
+            <hr>
+            <p><strong>Total Orders:</strong> <span class="badge bg-info">{{ user_orders|length }}</span></p>
+            <p><strong>Total Spent:</strong> <span class="badge bg-success">₹{{ "{:,.2f}".format(total_spent) }}</span></p>
+        </div>
+    </div>
+
+    <!-- Customer Orders -->
+    <div class="col-md-8">
+        <div class="card p-4 shadow">
+            <h5 class="mb-3">Order History</h5>
+            {% if user_orders %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Items</th>
+                            <th>Amount</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in user_orders %}
+                        <tr>
+                            <td><strong>#{{ order.id }}</strong></td>
+                            <td><small>{{ order.date.strftime('%d %b %Y') if order.date else 'N/A' }}</small></td>
+                            <td><span class="badge bg-secondary">{{ order.items|length }} items</span></td>
+                            <td>₹{{ "{:,.2f}".format(order.total_price or 0) }}</td>
+                            <td>
+                                {% if order.payment_method == 'COD' %}
+                                <span class="badge bg-warning">Cash on Delivery</span>
+                                {% elif order.payment_method == 'UPI' %}
+                                <span class="badge bg-info">UPI</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ order.payment_method or 'N/A' }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-{% if order.status == 'Pending' %}warning{% elif order.status == 'Shipped' %}info{% elif order.status == 'Delivered' %}success{% else %}secondary{% endif %}">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% if request.args.get('expand') == (order.id|string) %}
+                        <tr class="table-light">
+                            <td colspan="6">
+                                <strong>Items:</strong>
+                                <ul class="mb-2">
+                                    {% for item in order.items %}
+                                    <li>{{ item.product.name }} (x{{ item.quantity }}) - ₹{{ item.price * item.quantity }}</li>
+                                    {% endfor %}
+                                </ul>
+                                <strong>Delivery Address:</strong> {{ order.delivery_address }}<br>
+                                <strong>Contact:</strong> {{ order.contact_number }}
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> No orders yet from this customer.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

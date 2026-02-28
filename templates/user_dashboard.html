@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2 class="mb-4 text-success">My Dashboard</h2>
+
+{% if current_user.is_admin %}
+<div class="mb-3">
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-warning">Go to Admin Panel</a>
+</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card p-4 shadow text-center">
+            <div class="text-success" style="font-size: 2.5rem; margin-bottom: 10px;"><i class="bi bi-bag-check-fill"></i></div>
+            <h3>{{ total_orders }}</h3>
+            <p>Total Orders</p>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card p-4 shadow text-center">
+            <div class="text-info" style="font-size: 2.5rem; margin-bottom: 10px;"><i class="bi bi-cart-fill"></i></div>
+            <h3>{{ cart_items }}</h3>
+            <p>Items in Cart</p>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <a href="{{ url_for('main.products') }}" class="text-decoration-none">
+            <div class="card p-4 shadow text-center h-100" style="transition: 0.3s;">
+                <div class="text-primary" style="font-size: 2.5rem; margin-bottom: 10px;"><i class="bi bi-flower1"></i></div>
+                <p>Browse Plants</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <a href="{{ url_for('main.orders') }}" class="text-decoration-none">
+            <div class="card p-4 shadow text-center h-100">
+                <div class="text-warning" style="font-size: 2.5rem; margin-bottom: 10px;"><i class="bi bi-list-check"></i></div>
+                <p>My Orders</p>
+            </div>
+        </a>
+    </div>
+</div>
+
+{% if recent_orders %}
+<div class="card p-4 shadow">
+    <h5 class="mb-3">Recent Orders</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Date</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.date.strftime('%m/%d/%Y') }}</td>
+                    <td>₹{{ order.total_price }}</td>
+                    <td><span class="badge bg-{% if order.status == 'Pending' %}warning{% elif order.status == 'Shipped' %}info{% elif order.status == 'Delivered' %}success{% else %}secondary{% endif %}">{{ order.status }}</span></td>
+                    <td><a href="{{ url_for('invoice', order_id=order.id) }}" class="btn btn-sm btn-primary">View Invoice</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <a href="{{ url_for('main.orders') }}" class="btn btn-outline-primary mt-2">View All Orders</a>
+</div>
+{% else %}
+<div class="alert alert-info">You haven't placed any orders yet. <a href="{{ url_for('main.products') }}">Start shopping</a></div>
+{% endif %}
+
+{% endblock %}

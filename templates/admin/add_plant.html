@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3 class="text-success">Add New Plant</h3>
+
+<form method="POST" enctype="multipart/form-data">
+    <input type="text" name="name" class="form-control mb-3" placeholder="Plant Name" required>
+    <input type="number" name="price" class="form-control mb-3" placeholder="Price" required>
+    <input type="number" name="stock" class="form-control mb-3" placeholder="Stock" required>
+    <input type="text" name="category" class="form-control mb-3" placeholder="Category" required>
+    <textarea name="description" class="form-control mb-3" placeholder="Description"></textarea>
+    <input type="file" name="image" class="form-control mb-3" required>
+    <button class="btn btn-success">Add Plant</button>
+</form>
+
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row">
+    <div class="col-md-6">
+        <img src="{{ url_for('static', filename='uploads/' + plant.image) }}" 
+             class="img-fluid rounded shadow">
+    </div>
+    <div class="col-md-6">
+        <h2>{{ plant.name }}</h2>
+        <h4 class="text-success">₹{{ plant.price }}</h4>
+        <p>{{ plant.description }}</p>
+        <p><strong>Stock:</strong> {{ plant.stock }}</p>
+
+        {% if plant.stock > 0 %}
+        <a href="/add_to_cart/{{ plant.id }}" class="btn btn-success">Add to Cart</a>
+        {% else %}
+        <button class="btn btn-danger" disabled>Out of Stock</button>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="bi bi-box-seam"></i> All Orders</h2>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card p-4 shadow">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th class="text-center">Items</th>
+                    <th class="text-end">Amount</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td><strong>#{{ order.id }}</strong></td>
+                    <td>{{ order.user.username }}</td>
+                    <td><small>{{ order.date.strftime('%d %b %Y %H:%M') if order.date else 'N/A' }}</small></td>
+                    <td class="text-center"><span class="badge bg-secondary">{{ order.items|length }} items</span></td>
+                    <td class="text-end fw-bold">₹{{ "{:,.2f}".format(order.total_price or 0) }}</td>
+                    <td>
+                        {% if order.payment_method == 'COD' %}
+                        <span class="badge bg-warning">Cash on Delivery</span>
+                        {% elif order.payment_method == 'UPI' %}
+                        <span class="badge bg-info">UPI</span>
+                        {% else %}
+                        <span class="badge bg-secondary">{{ order.payment_method or 'N/A' }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-{% if order.status == 'Pending' %}warning{% elif order.status == 'Shipped' %}info{% elif order.status == 'Delivered' %}success{% else %}secondary{% endif %}">
+                            {{ order.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('admin.manage_orders') }}" class="btn btn-sm btn-primary" title="Manage">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
